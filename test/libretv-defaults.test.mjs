@@ -1227,11 +1227,11 @@ test('release metadata is bumped for this update', async () => {
 
   const changelog = await readProjectFile('CHANGELOG.md');
 
-  assert.equal(packageJson.version, '1.2.28');
-  assert.equal(lockJson.version, '1.2.28');
-  assert.equal(lockJson.packages[''].version, '1.2.28');
-  assert.match(config, /version:\s*'1\.2\.28'/);
-  assert.match(serviceWorker, /const APP_VERSION = '20261019-cctv-unified-v1'/);
+  assert.equal(packageJson.version, '1.2.29');
+  assert.equal(lockJson.version, '1.2.29');
+  assert.equal(lockJson.packages[''].version, '1.2.29');
+  assert.match(config, /version:\s*'1\.2\.29'/);
+  assert.match(serviceWorker, /const APP_VERSION = '20261226-cctv-isolated-search-v1'/);
   assert.match(serviceWorker, /'\/js\/player-recommendations\.js'/);
   assert.match(serviceWorker, /'\/js\/mobile-fullscreen\.js'/);
   assert.match(serviceWorker, /'\/css\/theme\.css'/);
@@ -1245,6 +1245,7 @@ test('release metadata is bumped for this update', async () => {
   assert.match(changelog, /## 1\.2\.18 - 2026-09-23[\s\S]*?conflicting mask overrides/);
   assert.match(changelog, /## 1\.2\.17[\s\S]*?cast button now hides/);
   assert.match(changelog, /## 1\.2\.17[\s\S]*?inactive aspect ratio and flip/);
+  assert.match(changelog, /## 1\.2\.29 - 2026-12-26[\s\S]*?dedicated keyword search/);
   assert.match(versionTxt, /^\d{12}$/);
   assert.ok(Number(versionTxt) > 202508060117);
 });

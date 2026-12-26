@@ -52,7 +52,7 @@ test('both homepage and player synchronously register feed before app initializa
   assert.ok(html.indexOf('auto-source-registry.js')<html.indexOf('js/app.js')||page==='player.html');
  }
  const app=fs.readFileSync(root+'js/app.js','utf8');
- assert.match(app,/unifiedSearchIds=window\.LibreContentPolicy\?\.safeSourceIds\?\.\(true\)/);
+ assert.match(app,/unifiedSearchIds=window\.LibreContentPolicy\?\.globalSearchSourceIds\?\.\(true\)/);
  assert.match(app,/Math\.min\(5,searchableApiIds\.length\)/);
  assert.match(fs.readFileSync(root+'js/browse-live.js','utf8'),/LibreAutoSourceRegistry\?\.label/);
  assert.match(fs.readFileSync(root+'js/rank-source-prefs.js','utf8'),/LibreAutoSourceRegistry\?\.label/);

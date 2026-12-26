@@ -33,7 +33,18 @@
   try{root.localStorage?.setItem('yellowFilterEnabled','true');}catch{}
   // Playback uses every registered safe source, regardless of checkbox state.
   // User checkboxes still set search priority and remain user configurable.
-  function safeSourceIds(includeAvailable=false){
+  // Global keyword search is a separate opt-out from the shared safe source pool.
+  // Match opted-out endpoints too, so a custom alias cannot silently reintroduce them.
+  function validApiURL(info){
+    try{
+      const url=new URL(String(info?.api||info?.url||'').trim());
+      return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password?url:null;
+    }catch{return null;}
+  }
+  function endpointKey(url){
+    return (url.origin+url.pathname.replace(new RegExp('/+$'),'')).toLowerCase();
+  }
+  function safeSourceIds(includeAvailable=false,globalSearchOnly=false){
     let selected=[],custom=[];
     try{
       const raw=root.localStorage?.getItem('selectedAPIs');
@@ -50,25 +61,27 @@
     // Manual URLs take precedence over preinstalled and directory entries on link duplicates.
     const candidates=includeAvailable?[...custom,...selected,...registered]:selected;
     const used=new Set();
+    const excludedEndpoints=new Set(globalSearchOnly?Object.values(root.API_SITES||{})
+      .filter(info=>info?.globalSearch===false).map(validApiURL).filter(Boolean).map(endpointKey):[]);
     return [...new Set(candidates)].filter(id=>{
       if(typeof id!=='string')return false;
       const info=id.startsWith('custom_')
         ?root.getCustomApiInfo?.(id.slice(7)):root.API_SITES?.[id];
       if(!info||info.searchable===false||isAdultSource(info))return false;
-      const api=String(info.api||info.url||'').trim();
-      if(!api)return false;
-      let key;
-      try{
-        const url=new URL(api);
-        if(!['http:','https:'].includes(url.protocol)||url.username||url.password)return false;
-        key=(url.origin+url.pathname.replace(new RegExp('/+$'),'')+url.search).toLowerCase();
-      }catch{return false;}
+      const url=validApiURL(info);
+      if(!url)return false;
+      const endpoint=endpointKey(url);
+      if(globalSearchOnly&&(info.globalSearch===false||excludedEndpoints.has(endpoint)))return false;
+      const key=endpoint+url.search.toLowerCase();
       if(used.has(key))return false;
       used.add(key);
       return true;
     });
   }
+  function globalSearchSourceIds(includeAvailable=false){
+    return safeSourceIds(includeAvailable,true);
+  }
   root.LibreContentPolicy=Object.freeze({
-    isAdultSource,isAdultCategory,isAdultVideo,filterVideos,safeSourceIds
+    isAdultSource,isAdultCategory,isAdultVideo,filterVideos,safeSourceIds,globalSearchSourceIds
   });
 })(typeof window!=='undefined'?window:globalThis);

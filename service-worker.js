@@ -1,4 +1,4 @@
-const APP_VERSION = '20261019-cctv-unified-v1';
+const APP_VERSION = '20261226-cctv-isolated-search-v1';
 const APP_SHELL_CACHE = `libretv-shell-${APP_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
@@ -17,7 +17,7 @@ const APP_SHELL_ASSETS = [
   '/css/player.css',
   '/css/watch.css',
   '/css/theme.css',
-  '/css/browse-live.css',
+  '/css/browse-live.css?v=20261226cctvsearch1',
   '/css/cctv-source.css',
   '/css/dual-discovery.css',
   '/css/hot-list.css',
@@ -36,17 +36,17 @@ const APP_SHELL_ASSETS = [
   '/js/episode-context.js',
   '/js/modal-accessibility.js',
   '/js/customer_site.js',
-  '/js/cctv-source.js',
+  '/js/cctv-source.js?v=20261226cctvsearch1',
   '/js/auto-source-feed.js',
   '/js/auto-source-registry.js',
-  '/js/content-policy.js',
+  '/js/content-policy.js?v=20261226cctvsearch1',
   '/js/hot-list.js',
   '/js/rank-bridge.js',
   '/js/iqiyi-ranks.js',
   '/js/nexus-lists.js',
   '/js/curated-lists.js',
   '/js/catalog-adapter.js',
-  '/js/browse-live.js',
+  '/js/browse-live.js?v=20261226cctvsearch1',
   '/js/ui.js',
   '/js/api.js',
   '/js/douban.js',
@@ -55,7 +55,7 @@ const APP_SHELL_ASSETS = [
   '/js/config-manager.js',
   '/js/source-health.js',
   '/js/onboarding.js',
-  '/js/app.js',
+  '/js/app.js?v=20261226cctvsearch1',
   '/js/player-errors.js',
   '/js/player.js',
   '/js/cast-receiver.js',
