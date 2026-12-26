@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "upstream": "https://www.ziyuanzu.com/api/v1/sources?limit=100",
-  "generatedAt": "2026-10-17T02:36:56.687Z",
+  "generatedAt": "2026-12-26T10:54:16.157Z",
   "sourceCount": 60,
-  "readyCount": 39,
-  "reviewCount": 21,
+  "readyCount": 38,
+  "reviewCount": 22,
   "excluded": {
     "unsafe": 17,
     "invalid": 0,
@@ -22,8 +22,8 @@
       "origin": "ziyuanzu/top",
       "rank": 2,
       "uptime": 100,
-      "responseTime": 504,
-      "totalResources": 165436
+      "responseTime": 560,
+      "totalResources": 175827
     },
     {
       "id": "auto_e86eec9ebd2867",
@@ -36,8 +36,8 @@
       "origin": "ziyuanzu/top",
       "rank": 3,
       "uptime": 100,
-      "responseTime": 916,
-      "totalResources": 73105
+      "responseTime": 721,
+      "totalResources": 77312
     },
     {
       "id": "auto_e69a581d15ee7f",
@@ -50,8 +50,8 @@
       "origin": "ziyuanzu/top",
       "rank": 4,
       "uptime": 100,
-      "responseTime": 851,
-      "totalResources": 114671
+      "responseTime": 874,
+      "totalResources": 120348
     },
     {
       "id": "auto_bfa23ac81653d3",
@@ -64,8 +64,8 @@
       "origin": "ziyuanzu/top",
       "rank": 5,
       "uptime": 100,
-      "responseTime": 360,
-      "totalResources": 122637
+      "responseTime": 349,
+      "totalResources": 127655
     },
     {
       "id": "auto_79ae5407100888",
@@ -78,8 +78,8 @@
       "origin": "ziyuanzu/top",
       "rank": 6,
       "uptime": 100,
-      "responseTime": 452,
-      "totalResources": 124404
+      "responseTime": 629,
+      "totalResources": 127277
     },
     {
       "id": "auto_a9e4bb24a20f80",
@@ -92,8 +92,8 @@
       "origin": "ziyuanzu/top",
       "rank": 7,
       "uptime": 100,
-      "responseTime": 525,
-      "totalResources": 124411
+      "responseTime": 712,
+      "totalResources": 127278
     },
     {
       "id": "auto_d8ca5d405c0162",
@@ -106,8 +106,8 @@
       "origin": "ziyuanzu/top",
       "rank": 8,
       "uptime": 100,
-      "responseTime": 3641,
-      "totalResources": 114986
+      "responseTime": 1435,
+      "totalResources": 120665
     },
     {
       "id": "auto_5ffb6e9a093b75",
@@ -120,8 +120,8 @@
       "origin": "ziyuanzu/top",
       "rank": 9,
       "uptime": 100,
-      "responseTime": 3281,
-      "totalResources": 90364
+      "responseTime": 851,
+      "totalResources": 93486
     },
     {
       "id": "auto_704747d2b1f635",
@@ -134,8 +134,8 @@
       "origin": "ziyuanzu/top",
       "rank": 12,
       "uptime": 100,
-      "responseTime": 256,
-      "totalResources": 122454
+      "responseTime": 249,
+      "totalResources": 125350
     },
     {
       "id": "auto_8235fdb356c501",
@@ -148,8 +148,8 @@
       "origin": "ziyuanzu/top",
       "rank": 13,
       "uptime": 100,
-      "responseTime": 336,
-      "totalResources": 72697
+      "responseTime": 381,
+      "totalResources": 78460
     },
     {
       "id": "auto_1e24f6974f6446",
@@ -162,8 +162,8 @@
       "origin": "ziyuanzu/top",
       "rank": 14,
       "uptime": 100,
-      "responseTime": 411,
-      "totalResources": 113909
+      "responseTime": 483,
+      "totalResources": 119590
     },
     {
       "id": "auto_b36cb234dc3dba",
@@ -175,9 +175,9 @@
       "status": "online",
       "origin": "ziyuanzu/top",
       "rank": 15,
-      "uptime": 80,
-      "responseTime": 1843,
-      "totalResources": 69340
+      "uptime": 100,
+      "responseTime": 1045,
+      "totalResources": 72547
     },
     {
       "id": "auto_d6abf09efcd48c",
@@ -190,8 +190,8 @@
       "origin": "ziyuanzu/top",
       "rank": 16,
       "uptime": 100,
-      "responseTime": 986,
-      "totalResources": 34263
+      "responseTime": 1199,
+      "totalResources": 34844
     },
     {
       "id": "auto_20cfdcf4ad4e74",
@@ -204,8 +204,8 @@
       "origin": "ziyuanzu/top",
       "rank": 17,
       "uptime": 100,
-      "responseTime": 605,
-      "totalResources": 146760
+      "responseTime": 825,
+      "totalResources": 151448
     },
     {
       "id": "auto_74a11866154393",
@@ -218,8 +218,8 @@
       "origin": "ziyuanzu/top",
       "rank": 18,
       "uptime": 100,
-      "responseTime": 903,
-      "totalResources": 114523
+      "responseTime": 1253,
+      "totalResources": 120147
     },
     {
       "id": "auto_9374d86c798e58",
@@ -232,8 +232,8 @@
       "origin": "ziyuanzu/top",
       "rank": 19,
       "uptime": 100,
-      "responseTime": 4137,
-      "totalResources": 115501
+      "responseTime": 1691,
+      "totalResources": 121180
     },
     {
       "id": "auto_ffb12753653057",
@@ -246,8 +246,8 @@
       "origin": "ziyuanzu/top",
       "rank": 20,
       "uptime": 100,
-      "responseTime": 3364,
-      "totalResources": 115589
+      "responseTime": 773,
+      "totalResources": 121211
     },
     {
       "id": "auto_060324185727f0",
@@ -260,8 +260,8 @@
       "origin": "ziyuanzu/top",
       "rank": 21,
       "uptime": 100,
-      "responseTime": 3253,
-      "totalResources": 98606
+      "responseTime": 863,
+      "totalResources": 99667
     },
     {
       "id": "auto_5a69484ce0ffec",
@@ -274,7 +274,7 @@
       "origin": "ziyuanzu/top",
       "rank": 22,
       "uptime": 0,
-      "responseTime": 3058,
+      "responseTime": 705,
       "totalResources": 98955
     },
     {
@@ -288,8 +288,8 @@
       "origin": "ziyuanzu/top",
       "rank": 25,
       "uptime": 100,
-      "responseTime": 512,
-      "totalResources": 104165
+      "responseTime": 746,
+      "totalResources": 106746
     },
     {
       "id": "auto_3b939b81e75758",
@@ -302,7 +302,7 @@
       "origin": "ziyuanzu/top",
       "rank": 27,
       "uptime": 0,
-      "responseTime": 255,
+      "responseTime": 514,
       "totalResources": 10818
     },
     {
@@ -316,8 +316,8 @@
       "origin": "ziyuanzu/top",
       "rank": 30,
       "uptime": 100,
-      "responseTime": 187,
-      "totalResources": 115577
+      "responseTime": 195,
+      "totalResources": 121261
     },
     {
       "id": "auto_04a74fee1b8253",
@@ -329,23 +329,23 @@
       "status": "online",
       "origin": "ziyuanzu/top",
       "rank": 31,
-      "uptime": 100,
-      "responseTime": 3806,
-      "totalResources": 150433
+      "uptime": 90,
+      "responseTime": 1390,
+      "totalResources": 155291
     },
     {
       "id": "auto_006b21cf164dee",
       "name": "豆瓣资源站",
       "api": "https://dbzy.tv/api.php/provide/vod",
       "apiType": "json",
-      "mode": "ready",
-      "reason": "catalog_online",
-      "status": "online",
+      "mode": "review",
+      "reason": "catalog_pending",
+      "status": "pending",
       "origin": "ziyuanzu/top",
       "rank": 32,
-      "uptime": 80,
-      "responseTime": 3795,
-      "totalResources": 147676
+      "uptime": 0,
+      "responseTime": 5590,
+      "totalResources": 148661
     },
     {
       "id": "auto_e1a8da3676ca77",
@@ -358,8 +358,8 @@
       "origin": "ziyuanzu/top",
       "rank": 33,
       "uptime": 100,
-      "responseTime": 3951,
-      "totalResources": 115501
+      "responseTime": 1518,
+      "totalResources": 121180
     },
     {
       "id": "auto_fda1dce1dfb77d",
@@ -372,8 +372,8 @@
       "origin": "ziyuanzu/top",
       "rank": 35,
       "uptime": 100,
-      "responseTime": 466,
-      "totalResources": 259869
+      "responseTime": 770,
+      "totalResources": 268996
     },
     {
       "id": "auto_e42d8f734c504f",
@@ -385,9 +385,9 @@
       "status": "online",
       "origin": "ziyuanzu/top",
       "rank": 36,
-      "uptime": 60,
-      "responseTime": 712,
-      "totalResources": 14065
+      "uptime": 100,
+      "responseTime": 1172,
+      "totalResources": 15254
     },
     {
       "id": "auto_59763684b36e6f",
@@ -400,8 +400,8 @@
       "origin": "ziyuanzu/top",
       "rank": 37,
       "uptime": 100,
-      "responseTime": 2031,
-      "totalResources": 49141
+      "responseTime": 4544,
+      "totalResources": 50136
     },
     {
       "id": "auto_c521e6bdb1ce54",
@@ -414,8 +414,8 @@
       "origin": "ziyuanzu/top",
       "rank": 38,
       "uptime": 100,
-      "responseTime": 3708,
-      "totalResources": 334894
+      "responseTime": 1700,
+      "totalResources": 343821
     },
     {
       "id": "auto_dde5731b42ad3d",
@@ -427,9 +427,9 @@
       "status": "online",
       "origin": "ziyuanzu/top",
       "rank": 39,
-      "uptime": 80,
-      "responseTime": 3824,
-      "totalResources": 217481
+      "uptime": 100,
+      "responseTime": 798,
+      "totalResources": 223117
     },
     {
       "id": "auto_c1b06f719aae5e",
@@ -442,8 +442,8 @@
       "origin": "ziyuanzu/top",
       "rank": 40,
       "uptime": 100,
-      "responseTime": 1095,
-      "totalResources": 146570
+      "responseTime": 1329,
+      "totalResources": 157955
     },
     {
       "id": "auto_67b0d078e3f9f6",
@@ -455,9 +455,9 @@
       "status": "online",
       "origin": "ziyuanzu/top",
       "rank": 41,
-      "uptime": 80,
-      "responseTime": 285,
-      "totalResources": 220926
+      "uptime": 100,
+      "responseTime": 677,
+      "totalResources": 232315
     },
     {
       "id": "auto_70a4cbda192f57",
@@ -469,9 +469,9 @@
       "status": "online",
       "origin": "ziyuanzu/top",
       "rank": 42,
-      "uptime": 80,
-      "responseTime": 292,
-      "totalResources": 220926
+      "uptime": 100,
+      "responseTime": 662,
+      "totalResources": 232315
     },
     {
       "id": "auto_98532cac3ab871",
@@ -484,7 +484,7 @@
       "origin": "ziyuanzu/top",
       "rank": 43,
       "uptime": 0,
-      "responseTime": 255,
+      "responseTime": 633,
       "totalResources": 50000
     },
     {
@@ -498,7 +498,7 @@
       "origin": "ziyuanzu/top",
       "rank": 44,
       "uptime": 0,
-      "responseTime": 9999,
+      "responseTime": 779,
       "totalResources": 14319
     },
     {
@@ -511,9 +511,9 @@
       "status": "online",
       "origin": "ziyuanzu/top",
       "rank": 47,
-      "uptime": 100,
-      "responseTime": 3363,
-      "totalResources": 185612
+      "uptime": 90,
+      "responseTime": 5462,
+      "totalResources": 193417
     },
     {
       "id": "auto_3b13284d2c8ae3",
@@ -526,7 +526,7 @@
       "origin": "ziyuanzu/top",
       "rank": 48,
       "uptime": 0,
-      "responseTime": 3198,
+      "responseTime": 1586,
       "totalResources": 50000
     },
     {
@@ -540,8 +540,8 @@
       "origin": "ziyuanzu/top",
       "rank": 49,
       "uptime": 100,
-      "responseTime": 2868,
-      "totalResources": 83430
+      "responseTime": 2021,
+      "totalResources": 86560
     },
     {
       "id": "auto_e7e445020637a4",
@@ -554,7 +554,7 @@
       "origin": "ziyuanzu/top",
       "rank": 52,
       "uptime": 100,
-      "responseTime": 525,
+      "responseTime": 679,
       "totalResources": 13101
     },
     {
@@ -568,8 +568,8 @@
       "origin": "ziyuanzu/top",
       "rank": 53,
       "uptime": 100,
-      "responseTime": 3074,
-      "totalResources": 67357
+      "responseTime": 768,
+      "totalResources": 68083
     },
     {
       "id": "auto_4f8ab97ca0473c",
@@ -582,8 +582,8 @@
       "origin": "ziyuanzu/top",
       "rank": 54,
       "uptime": 100,
-      "responseTime": 2387,
-      "totalResources": 120509
+      "responseTime": 1150,
+      "totalResources": 132682
     },
     {
       "id": "auto_c31c99e100326d",
@@ -596,7 +596,7 @@
       "origin": "ziyuanzu/top",
       "rank": 57,
       "uptime": 0,
-      "responseTime": 599,
+      "responseTime": 466,
       "totalResources": 0
     },
     {
@@ -610,7 +610,7 @@
       "origin": "ziyuanzu/top",
       "rank": 58,
       "uptime": 0,
-      "responseTime": 346,
+      "responseTime": 489,
       "totalResources": 0
     },
     {
@@ -624,7 +624,7 @@
       "origin": "ziyuanzu/top",
       "rank": 59,
       "uptime": 0,
-      "responseTime": 336,
+      "responseTime": 442,
       "totalResources": 0
     },
     {
@@ -638,7 +638,7 @@
       "origin": "ziyuanzu/top",
       "rank": 60,
       "uptime": 0,
-      "responseTime": 609,
+      "responseTime": 719,
       "totalResources": 0
     },
     {
@@ -652,7 +652,7 @@
       "origin": "ziyuanzu/top",
       "rank": 61,
       "uptime": 0,
-      "responseTime": 902,
+      "responseTime": 830,
       "totalResources": 0
     },
     {
@@ -666,7 +666,7 @@
       "origin": "ziyuanzu/top",
       "rank": 62,
       "uptime": 0,
-      "responseTime": 5488,
+      "responseTime": 5830,
       "totalResources": 0
     },
     {
@@ -680,7 +680,7 @@
       "origin": "ziyuanzu/top",
       "rank": 63,
       "uptime": 0,
-      "responseTime": 1065,
+      "responseTime": 3728,
       "totalResources": 0
     },
     {
@@ -694,7 +694,7 @@
       "origin": "ziyuanzu/top",
       "rank": 64,
       "uptime": 0,
-      "responseTime": 1104,
+      "responseTime": 3738,
       "totalResources": 0
     },
     {
@@ -708,7 +708,7 @@
       "origin": "ziyuanzu/top",
       "rank": 65,
       "uptime": 0,
-      "responseTime": 1123,
+      "responseTime": 3599,
       "totalResources": 0
     },
     {
@@ -722,7 +722,7 @@
       "origin": "ziyuanzu/top",
       "rank": 66,
       "uptime": 0,
-      "responseTime": 1009,
+      "responseTime": 3626,
       "totalResources": 0
     },
     {
@@ -736,7 +736,7 @@
       "origin": "ziyuanzu/top",
       "rank": 67,
       "uptime": 0,
-      "responseTime": 1255,
+      "responseTime": 3817,
       "totalResources": 0
     },
     {
@@ -750,7 +750,7 @@
       "origin": "ziyuanzu/top",
       "rank": 68,
       "uptime": 0,
-      "responseTime": 1537,
+      "responseTime": 4084,
       "totalResources": 0
     },
     {
@@ -764,7 +764,7 @@
       "origin": "ziyuanzu/top",
       "rank": 69,
       "uptime": 0,
-      "responseTime": 1785,
+      "responseTime": 4351,
       "totalResources": 0
     },
     {
@@ -778,7 +778,7 @@
       "origin": "ziyuanzu/top",
       "rank": 70,
       "uptime": 0,
-      "responseTime": 1833,
+      "responseTime": 4378,
       "totalResources": 0
     },
     {
@@ -792,8 +792,8 @@
       "origin": "ziyuanzu/top",
       "rank": 72,
       "uptime": 100,
-      "responseTime": 2095,
-      "totalResources": 24132
+      "responseTime": 5156,
+      "totalResources": 24637
     },
     {
       "id": "auto_60a8a8d127afcd",
@@ -806,8 +806,8 @@
       "origin": "ziyuanzu/top",
       "rank": 73,
       "uptime": 100,
-      "responseTime": 2479,
-      "totalResources": 25425
+      "responseTime": 5084,
+      "totalResources": 25939
     },
     {
       "id": "auto_86da29fdf273fd",
@@ -820,8 +820,8 @@
       "origin": "ziyuanzu/top",
       "rank": 74,
       "uptime": 100,
-      "responseTime": 1697,
-      "totalResources": 56367
+      "responseTime": 4491,
+      "totalResources": 59079
     },
     {
       "id": "auto_d8e47a78ffb3aa",
@@ -834,8 +834,8 @@
       "origin": "ziyuanzu/top",
       "rank": 76,
       "uptime": 100,
-      "responseTime": 1716,
-      "totalResources": 24138
+      "responseTime": 5202,
+      "totalResources": 24648
     },
     {
       "id": "auto_78a5df6fcc3d4f",
@@ -848,8 +848,8 @@
       "origin": "ziyuanzu/top",
       "rank": 77,
       "uptime": 100,
-      "responseTime": 1780,
-      "totalResources": 24460
+      "responseTime": 5133,
+      "totalResources": 24975
     }
   ]
 }

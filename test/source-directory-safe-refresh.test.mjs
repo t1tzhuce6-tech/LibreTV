@@ -121,3 +121,29 @@ test('schedule stays paused with an explicit manual workflow and a failure guard
  assert.match(yml,/git diff --exit-code -- data\/auto-source-directory\.json js\/auto-source-feed\.js/);
  assert.doesNotMatch(yml,/continue-on-error:\s*true/);
 });
+
+test('saved directory and feed describe the same reviewed manual snapshot', async()=>{
+ const root=new URL('../',import.meta.url);
+ const catalog=JSON.parse(await fs.readFile(new URL('data/auto-source-directory.json',root),'utf8'));
+ const code=await fs.readFile(new URL('js/auto-source-feed.js',root),'utf8');
+ const sandbox={window:{}};vm.runInNewContext(code,sandbox);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.window.LibreAutoSourcesData)),catalog);
+ assert.ok(Number.isFinite(Date.parse(catalog.generatedAt)));
+ assert.equal(catalog.entries.length,catalog.sourceCount);
+ assert.equal(new Set(catalog.entries.map(e=>e.id)).size,catalog.sourceCount);
+ assert.equal(catalog.entries.filter(e=>e.mode==='ready').length,catalog.readyCount);
+ assert.equal(catalog.entries.filter(e=>e.mode==='review').length,catalog.reviewCount);
+ assert.equal(catalog.readyCount+catalog.reviewCount,catalog.sourceCount);
+ assert.ok(catalog.entries.every(e=>e.mode!=='ready'||e.status==='online'));
+ if(catalog.generatedAt==='2026-12-26T10:54:16.157Z'){
+   assert.deepEqual([catalog.sourceCount,catalog.readyCount,catalog.reviewCount],[60,38,22]);
+   assert.equal(catalog.excluded.unsafe,17);
+   const demoted=catalog.entries.find(e=>e.id==='auto_006b21cf164dee');
+   assert.ok(demoted);assert.equal(demoted.mode,'review');assert.equal(demoted.reason,'catalog_pending');
+ }
+ const workflow=await fs.readFile(new URL('.github/workflows/auto-source-directory.yml',root),'utf8');
+ assert.match(workflow,/^\s+workflow_dispatch:/m);assert.doesNotMatch(workflow,/^\s+schedule:/m);
+ for(const name of ['index.html','player.html']){
+   assert.match(await fs.readFile(new URL(name,root),'utf8'),/js\/auto-source-feed\.js\?v=20261226manualdirectory1/);
+ }
+});
