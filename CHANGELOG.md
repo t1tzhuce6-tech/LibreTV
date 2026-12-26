@@ -2,6 +2,14 @@
 
 All notable changes to this maintained LibreTV fork are documented here.
 
+## 1.2.30 - 2026-12-26
+
+### Changed
+
+- Scheduled source-directory requests are paused while the directory provider rejects machine access. The existing directory and manually configured sources remain available; resume only after the provider authorizes API access and a manual refresh succeeds.
+- Categorize access challenges, rate limits, redirects, network errors and invalid data without replacing or presenting an old snapshot as fresh. Respect Retry-After, require review for unusually large directory drops, and show the saved directory date in the source library.
+- Retain the CCTV global-search opt-out and independent source-library search from 1.2.29.
+
 ## 1.2.29 - 2026-12-26
 
 ### Added

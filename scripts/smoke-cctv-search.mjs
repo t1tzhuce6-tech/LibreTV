@@ -92,6 +92,11 @@ try{
       if(await page.locator('#acceptDisclaimerBtn').isVisible())await page.locator('#acceptDisclaimerBtn').click();
       console.log('fixture login passed',viewport.width);
       await page.locator('#ltBrowseSource').waitFor({state:'visible'});
+      const snapshot=await page.evaluate(()=>({date:window.LibreAutoSourcesData.generatedAt,count:window.LibreAutoSourcesData.sourceCount}));
+      const notice=await page.locator('#ltAutoDirectoryNotice').innerText();
+      assert.match(notice,/自动目录快照/);
+      assert.ok(notice.includes(String(snapshot.count)+' 条登记记录'));
+      if(Date.now()-Date.parse(snapshot.date)>=7*86400000)assert.match(notice,/快照已超过7天/);
       await page.locator('#ltBrowseSource').selectOption('cctv_official');
       console.log('selected CCTV',viewport.width);
       await page.locator('#ltCctvSearchForm').waitFor({state:'visible'});
