@@ -16,7 +16,7 @@ test('CCTV exposes one catalog source with ten native categories and validates p
  assert.equal((await req('ac=detail&ids=https://evil.example/foo')).status,404);
  assert.equal((await req('ac=videolist&pg=999')).status,400);
 });
-test('official CCTV source registers into the existing global source, rank and search pool',()=>{
+test('official CCTV source remains registered and searchable, but opts out of homepage search',()=>{
  const registered={},window={location:{origin:'https://libretv.example'},
   extendAPISites:x=>Object.assign(registered,x),document:{}};
  vm.runInNewContext(fs.readFileSync(root+'js/cctv-source.js','utf8'),
@@ -24,6 +24,7 @@ test('official CCTV source registers into the existing global source, rank and s
  assert.equal(registered.cctv_official.name,'🌟央视大全');
  assert.equal(registered.cctv_official.api,'https://libretv.example/cctv-vod');
  assert.equal(registered.cctv_official.searchable,true);
+ assert.equal(registered.cctv_official.globalSearch,false);
  assert.equal(window.CctvSource.isOfficial('cctv_official'),true);
  assert.equal(window.CctvSource.safeLink('https://evil.example/2026/10/19/VIDEabc.shtml'),'');
  const html=fs.readFileSync(root+'index.html','utf8');
@@ -32,7 +33,7 @@ test('official CCTV source registers into the existing global source, rank and s
  assert(html.includes('js/discovery-views.js'));
  assert(html.indexOf('js/cctv-source.js')<html.indexOf('js/auto-source-registry.js'));
 });
-test('CCTV official results convert into MacCMS shape for browse, global search and detail',async t=>{
+test('CCTV official results convert into MacCMS shape for browse, single-source search and detail',async t=>{
  const calls=[];
  const url='https://tv.cctv.com/2026/10/18/VIDEtpz2SWWMfPJ6NslmktdQ261018.shtml';
  t.mock.method(globalThis,'fetch',async input=>{
@@ -75,6 +76,7 @@ test('🌟央视大全 is selectable by both native source library and ranked so
  vm.runInNewContext(fs.readFileSync(root+'js/content-policy.js','utf8'),ctx);
  vm.runInNewContext(fs.readFileSync(root+'js/rank-source-prefs.js','utf8'),{...ctx,Event:class{}});
  assert(Array.from(window.LibreContentPolicy.safeSourceIds(true)).includes('cctv_official'));
+ assert(!Array.from(window.LibreContentPolicy.globalSearchSourceIds(true)).includes('cctv_official'));
  assert(Array.from(window.LibreRankSources.available()).includes('cctv_official'));
  assert(Array.from(window.LibreRankSources.selected()).includes('cctv_official'));
 });

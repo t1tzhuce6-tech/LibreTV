@@ -66,8 +66,8 @@ test('real browse page combines returned child films and does not drop lists dur
     selectedAPIs:['ffzy']
   };
   vm.runInNewContext(adapter,context);
-  const src=script.replace('  function renderCards(items){',
-    "  function renderCards(items){ window.__cards=items; return; ")
+  const src=script.replace(/  function renderCards\(items,emptyMessage=.*?\)\{/,
+    "  function renderCards(items,emptyMessage){ window.__cards=items; return; ")
     .replace("document.addEventListener('DOMContentLoaded',start);",
       "window.__ctl={state,loadList};");
   vm.runInNewContext(src,context);

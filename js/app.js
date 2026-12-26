@@ -791,7 +791,12 @@ async function search() {
         return;
     }
 
-    const unifiedSearchIds=window.LibreContentPolicy?.safeSourceIds?.(true)||getSearchableApiIds(selectedAPIs);
+    const unifiedSearchIds=window.LibreContentPolicy?.globalSearchSourceIds?.(true);
+    // Fail closed on a mixed-version cached page rather than querying opted-out sources.
+    if (!unifiedSearchIds) {
+        showToast('搜索组件版本不一致，请刷新页面后重试', 'warning');
+        return;
+    }
     if (unifiedSearchIds.length === 0) {
         showToast('请至少选择一个API源', 'warning');
         return;

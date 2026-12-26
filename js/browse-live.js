@@ -15,7 +15,8 @@
     {id:'custom',name:'自定义 M3U 订阅',url:''}
   ];
   const liveState={provider:'iptvorg',all:[],group:'',query:'',loaded:false,token:0,skipped:0};
-  let state={source:'ffzy',category:'全部',typeId:'',page:1,pagecount:1,classes:[],mode:'browse',loading:false,sequence:0,hls:null};
+  let state={source:'ffzy',category:'全部',typeId:'',page:1,pagecount:1,classes:[],mode:'browse',loading:false,sequence:0,hls:null,
+    searchQuery:'',searchController:null,restoreDirectoryOnShow:false};
   const $=id=>document.getElementById(id);
   function node(tag,cls,label){const e=document.createElement(tag);if(cls)e.className=cls;if(label!==undefined)e.textContent=label;return e;}
   function setting(key,value){try{if(value===undefined)return localStorage.getItem(key);localStorage.setItem(key,value);}catch(e){return null;}}
@@ -105,7 +106,7 @@
     }
     updateCategories();loadList();
   }
-  function renderCards(items){
+  function renderCards(items,emptyMessage='当前分类没有可显示的影片，可切换分类或影视源。'){
     const box=$('ltBrowseCards');box.replaceChildren();
     const safe=window.LibreContentPolicy?.filterVideos(items)||items;
     const visible=typeof filterYellowContentResults==='function'?filterYellowContentResults(safe):safe;
@@ -124,11 +125,79 @@
       card.addEventListener('click',()=>{if(typeof showDetails==='function')showDetails(id,item.vod_name,sourceId);});
       box.appendChild(card);
     }
-    if(!box.children.length)box.appendChild(node('p','lt-explore-empty','当前分类没有可显示的影片，可切换分类或影视源。'));
+    const count=box.children.length;
+    if(!count)box.appendChild(node('p','lt-explore-empty',emptyMessage));
+    return count;
+  }
+  // Dedicated CCTV query: preserve the selected category/page and use the same
+  // safe, normalized single-source transport as the existing catalog.
+  function isCctvSelected(){return !!window.CctvSource?.isOfficial?.(state.source);}
+  function syncCctvSearchControls(){
+    const active=!!state.searchQuery;
+    $('ltCctvSearchForm').hidden=!isCctvSelected();
+    for(const id of ['ltBrowseCategoryLabel','ltBrowseCats','ltBrowseSubcats','ltBrowsePaging']){
+      $(id).hidden=active;
+    }
+  }
+  function cancelCctvSearch(){
+    const active=!!state.searchQuery;
+    if(active)state.sequence++;
+    state.searchController?.abort();
+    state.searchController=null;state.searchQuery='';
+    $('ltCctvSearchInput').value='';
+    syncCctvSearchControls();
+    return active;
+  }
+  function restoreCctvDirectory(){
+    if(cancelCctvSearch())return loadCategories();
+  }
+  async function searchCctv(){
+    if(!isCctvSelected())return;
+    const query=$('ltCctvSearchInput').value.trim();
+    if(!query)return restoreCctvDirectory();
+    // Match the homepage search's existing password protection.
+    try{
+      if(window.ensurePasswordProtection)window.ensurePasswordProtection();
+      else if(window.isPasswordProtected?.()&&!window.isPasswordVerified?.()){
+        window.showPasswordModal?.();return;
+      }
+    }catch{return;}
+    state.searchController?.abort();
+    const req=++state.sequence,controller=new AbortController();
+    state.searchController=controller;state.searchQuery=query;
+    syncCctvSearchControls();
+    const box=$('ltBrowseCards');
+    box.replaceChildren(node('p','lt-explore-empty','正在搜索央视节目…'));
+    showMsg('🌟央视大全 · 仅搜索央视 · '+query);
+    const current=()=>req===state.sequence&&!controller.signal.aborted&&isCctvSelected();
+    try{
+      const context=getApiSearchContext(state.source);
+      if(!context)throw new Error('未知央视来源');
+      const data=await fetchVodApiJson(context.apiBaseUrl+API_CONFIG.search.path+encodeURIComponent(query),
+        API_CONFIG.search.headers,controller.signal);
+      if(!current())return;
+      if(!data||!Array.isArray(data.list))throw new Error('央视搜索接口未返回有效数据');
+      const seen=new Set();
+      const rows=filterSearchResultsByQuery(normalizeApiList(data,state.source,context),query)
+        .filter(item=>{
+          const id=String(item.vod_id||'');
+          if(!id||seen.has(id))return false;
+          seen.add(id);return true;
+        });
+      const count=renderCards(rows,'没有找到匹配的央视节目，请尝试其他关键词。');
+      showMsg('🌟央视大全 · '+query+' · '+count+' 条匹配结果（仅央视）');
+    }catch(error){
+      if(!current())return;
+      box.replaceChildren(node('p','lt-explore-empty','央视搜索失败，请重试或清除搜索返回目录。'));
+      showMsg('央视搜索请求未成功，不能据此判断没有匹配节目。');
+    }finally{
+      if(state.searchController===controller)state.searchController=null;
+    }
   }
   function leafCategories(parentId){ return window.LibreCatalog.childIds(state.classes,parentId); }
   function requestedCategories(){ return window.LibreCatalog.categoryIds(state.classes,state.typeId); }
   async function loadList(){
+    if(state.searchQuery)return;
     const req=++state.sequence;
     const box=$('ltBrowseCards');box.replaceChildren();
     box.appendChild(node('p','lt-explore-empty','正在汇总子分类片单…'));
@@ -175,11 +244,21 @@
       if(remembered&&ids.includes(remembered))state.source=remembered;
       else if(!ids.includes(state.source))state.source=ids[0]||'';
       s.value=state.source;
+      syncCctvSearchControls();
       if(state.source)loadCategories();
       else showMsg('还没有可用的片源，请在设置中添加。');
     };
     refreshSources();
-    s.addEventListener('change',()=>{state.source=s.value;state.page=1;state.category='全部';state.typeId='';setting('libretvBrowseSource',state.source);loadCategories();});
+    s.addEventListener('change',()=>{
+      cancelCctvSearch();
+      state.source=s.value;state.page=1;state.category='全部';state.typeId='';
+      setting('libretvBrowseSource',state.source);syncCctvSearchControls();loadCategories();
+    });
+    $('ltCctvSearchForm').addEventListener('submit',event=>{event.preventDefault();searchCctv();});
+    $('ltCctvSearchClear').addEventListener('click',restoreCctvDirectory);
+    $('ltCctvSearchInput').addEventListener('input',event=>{
+      if(!event.target.value.trim()&&state.searchQuery)restoreCctvDirectory();
+    });
     $('ltBrowseCategory').addEventListener('change',e=>{
       state.typeId=e.target.value;
       state.category=state.classes.find(c=>String(c.type_id)===state.typeId)?.type_name||'全部';
@@ -289,17 +368,26 @@
   function syncSearchState(){
     const r=$('resultsArea');const root=$('ltExplore');
     if(!r||!root)return;
-    const update=()=>{const isSearch=!r.classList.contains('hidden');root.hidden=isSearch;if(isSearch)resetPlayer();};
+    const update=()=>{
+      const isSearch=!r.classList.contains('hidden');root.hidden=isSearch;
+      if(isSearch){
+        resetPlayer();
+        if(state.searchQuery&&cancelCctvSearch())state.restoreDirectoryOnShow=true;
+      }else if(state.restoreDirectoryOnShow){
+        state.restoreDirectoryOnShow=false;
+        loadCategories();
+      }
+    };
     new MutationObserver(update).observe(r,{attributes:true,attributeFilter:['class']});update();
   }
   function start(){
     const root=node('section','lt-explore');root.id='ltExplore';
     root.innerHTML='<div class="lt-explore-top"><div><h2>按片源分类浏览</h2><p>各影视源独立分类与片单。已过滤成人内容。</p></div></div>'
-      +'<div id="ltBrowseBody"><div class="lt-explore-controls"><label>影视源 <select id="ltBrowseSource"></select></label><label>细分类 <select id="ltBrowseCategory"></select></label></div><div id="ltBrowseCats" class="lt-explore-cats"></div><div id="ltBrowseSubcats" class="lt-explore-subcats"></div><p id="ltBrowseStatus" class="lt-explore-status"></p><div id="ltBrowseCards" class="lt-explore-grid"></div><div class="lt-explore-paging"><button id="ltPrevPage" type="button">上一页</button><button id="ltNextPage" type="button">下一页</button></div></div>'
+      +'<div id="ltBrowseBody"><div class="lt-explore-controls"><label>影视源 <select id="ltBrowseSource"></select></label><label id="ltBrowseCategoryLabel">细分类 <select id="ltBrowseCategory"></select></label></div><form id="ltCctvSearchForm" class="lt-cctv-search" role="search" aria-label="央视专区搜索" hidden><label for="ltCctvSearchInput">只搜索央视节目</label><input id="ltCctvSearchInput" type="search" placeholder="输入央视节目关键词" maxlength="55" autocomplete="off"><button class="lt-explore-btn" type="submit">搜索央视</button><button id="ltCctvSearchClear" class="lt-explore-btn" type="button">清除 / 返回目录</button></form><div id="ltBrowseCats" class="lt-explore-cats"></div><div id="ltBrowseSubcats" class="lt-explore-subcats"></div><p id="ltBrowseStatus" class="lt-explore-status" role="status" aria-live="polite"></p><div id="ltBrowseCards" class="lt-explore-grid"></div><div id="ltBrowsePaging" class="lt-explore-paging"><button id="ltPrevPage" type="button">上一页</button><button id="ltNextPage" type="button">下一页</button></div></div>'
 ;
     const after=$('searchArea');if(!after)return;
     after.insertAdjacentElement('afterend',root);
-    initSources();syncSearchState();loadCategories();
+    initSources();syncSearchState();
   }
   document.addEventListener('DOMContentLoaded',start);
 })();

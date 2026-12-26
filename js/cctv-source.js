@@ -7,7 +7,7 @@
  if(!/^https?:\/\//.test(origin))return;
  const api=origin+'/cctv-vod';
  root.extendAPISites?.({[ID]:{
-  name:'🌟央视大全',api,searchable:true,official:true,
+  name:'🌟央视大全',api,searchable:true,globalSearch:false,official:true,
   origin:'official',description:'央视官方动态点播；官网观看'
  }});
  const safeLink=x=>{try{

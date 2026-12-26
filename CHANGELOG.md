@@ -2,6 +2,17 @@
 
 All notable changes to this maintained LibreTV fork are documented here.
 
+## 1.2.29 - 2026-12-26
+
+### Added
+
+- A dedicated keyword search in the CCTV source catalog; clearing the query restores the previous category and page.
+
+### Changed
+
+- Per-source global search participation now defaults to enabled. The official CCTV source opts out of homepage keyword requests while staying searchable inside its catalog, rankings, and the existing detail/playback flow.
+- Updated app-shell and static asset versions for desktop and mobile browsers.
+
 ## 1.2.28 - 2026-10-12
 
 ### Added

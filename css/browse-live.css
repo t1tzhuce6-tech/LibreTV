@@ -9,6 +9,11 @@
 .lt-explore-controls{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
 .lt-explore-controls label{display:flex;align-items:center;gap:8px;color:#cbd5e1;font-size:14px}
 .lt-explore-controls select{max-width:280px;min-width:150px;color:#fff;background:#0d182a;padding:8px 10px;border:1px solid #475569;border-radius:9px}
+.lt-cctv-search{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.lt-cctv-search label{color:#cbd5e1;font-size:14px}
+.lt-cctv-search input{flex:1;min-width:120px;color:#fff;background:#0d182a;padding:8px 10px;border:1px solid #475569;border-radius:9px;font-size:16px}
+.lt-cctv-search[hidden],#ltBrowseCategoryLabel[hidden],#ltBrowseCats[hidden],#ltBrowseSubcats[hidden],#ltBrowsePaging[hidden]{display:none!important}
+@media(max-width:640px){.lt-cctv-search label{flex-basis:100%}.lt-cctv-search input{width:100%;flex-basis:100%}.lt-cctv-search button{flex:1;white-space:normal}}
 .lt-explore-cats{display:flex;gap:7px;overflow-x:auto;padding:0 0 8px;scrollbar-width:thin}
 .lt-explore-btn{white-space:nowrap;padding:7px 10px}
 .lt-explore-status{font-size:13px;color:#94a3b8;margin:10px 0}

@@ -1,8 +1,8 @@
 # LibreTV / Cloudflare Pages — 当前接力入口
-最后核验：2026-10-15（北京时间）。本文件是给新 Codex / GPT 窗口的工作交接，不是产品需求替代文件。
+最后核验：2026-12-26（北京时间，央视搜索隔离专项；历史记录以各节日期为准）。本文件是给新 Codex / GPT 窗口的工作交接，不是产品需求替代文件。
 **不要重新建项目。** 现有项目就是 G:\CodexWorkspace\04_PROJECTS\LibreTV_CF_Deployment。
 GitHub：https://github.com/t1tzhuce6-tech/LibreTV
-线上：https://libretv-private-20261013.pages.dev/
+当前正式线上：https://libretv.solveta.us.ci/ （Cloudflare Pages 项目 libretv，别名 libretv-2gj.pages.dev；下方旧 Pages 地址仅为历史记录。）
 历史流水和证据见 docs/LIBRETV_DISCOVERY_HISTORY_20261015.md。
 
 ## 0. 新接手者先做的四件事
@@ -124,3 +124,11 @@ PR #21 保持 Draft，正式生产未更新，未请求合并。
 真实测试《轧戏》同集 HLS 声明：光速1920x1080 4.096Mbps；360 1920x1080 0.991Mbps；U酷1280x720 2Mbps；非凡1280x720 0.8Mbps；影视工厂1080x608 0.8Mbps。豪华一个集数的 ffprobe 实测H264 1920x1080，其他源不一定能在采集机探测；真实质量需多集、多时段核验。
 外部发现的七条新候选均未满足实时可搜索条件，未接入。后续要提高平均画质，优先验证光速及豪华码率/缓冲/质量后再评估自动优先级。
 用户明确要求安全源直接移除，完成独立PR并发布至 main 后才算线上生效。发布时必须核对服务端订阅返回值、浏览器候选池和PWA缓存版本。
+
+## 15. 央视全局搜索隔离与专区独立搜索（2026-12-26）
+- 基线：生产 Pages canonical 与实时 GitHub main b459fdf09363f4d3316350a00128d66dc80f3447 一致；旧生产部署 ID 19b38921-bee0-463a-b060-8354fb43d628 可备查回退。沿用已有仓库，本轮独立分支 fix/cctv-isolated-global-search-20261226；没有覆盖旧本地工作分支或 _RESEARCH/。
+- 需求：全局关键词请求只排除央视，不隐藏正常结果、不移除源；央视专区仍独立查找节目。新增 globalSearch 属性默认参与，只有 cctv_official 声明 false。LibreContentPolicy.globalSearchSourceIds 独立约束首页实际请求池并防止同端点别名重入；原 searchable、safeSourceIds、selectedAPIs、热榜/QuickPlay/详情/官方链接不改。
+- 在「片源库 → 🌟央视大全」显示「搜索央视」输入框；请求既有同源 /cctv-vod?ac=videolist&wd=...；保持既有登录校验和内容/标题过滤。新查询、清除、切换源取消旧请求；清除恢复此前分类页。区分无结果与请求失败，不假造分页。
+- 版本 1.2.29，App shell 20261226-cctv-isolated-search-v1、首页/播放器相关静态 URL 20261226cctvsearch1。不修改域名、服务器、Worker、后端或生产认证。
+- 施工前 npm test 133/133；修改后 139/139（6项新回归）。本机真实 Edge/Playwright 1280px 和393px 各完整实测：49个普通全局请求、0个央视全局请求；央视专搜1次/0个其他源请求；真实本地测试密码登录、换词、清除恢复原分类第2页、空/错误、热榜资格均通过。浏览器用隔离 loopback 与模拟响应，未访问影视数据/媒体流或生产密码。专项复验脚本 scripts/smoke-cctv-search.mjs，用现有 Playwright + 浏览器即可运行。
+- 上线验收：独立 PR → GitHub CI → 指定 Git 分支的 Pages Preview → 合并 main → 生产部署 commit/status 与正式域名静态资源/公开分类接口读回。提交时此处只记已实测本地事实；实际 Preview/生产部署 ID 和验收结果在本轮 PR 回执中补记。真机 iPhone 与实际影视上游检索/播放未纳入本轮验证，不宣称通过。
