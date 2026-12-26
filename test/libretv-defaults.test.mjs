@@ -373,7 +373,9 @@ test('maintenance automation avoids direct main pushes and public preview workfl
   )).join('\n');
 
   assert.deepEqual(workflowFiles.sort(), ['auto-source-directory.yml', 'ci.yml']);
-  assert.match(workflowText,/create-pull-request@v7/);
+  assert.match(workflowText,/Save reviewable candidate branch/);
+  assert.match(workflowText,/git push origin "HEAD:refs\/heads\/\$candidate"/);
+  assert.match(workflowText,/owner or existing authorized connector must create\/review the PR/);
   assert.match(readme, /Preview deployments 设置为 `None`/);
   assert.match(readme, /`main` 只作为通过 CI 后的生产部署分支/);
   assert.match(contributing, /Do not push directly to `main`/);
@@ -1227,11 +1229,11 @@ test('release metadata is bumped for this update', async () => {
 
   const changelog = await readProjectFile('CHANGELOG.md');
 
-  assert.equal(packageJson.version, '1.2.31');
-  assert.equal(lockJson.version, '1.2.31');
-  assert.equal(lockJson.packages[''].version, '1.2.31');
-  assert.match(config, /version:\s*'1\.2\.31'/);
-  assert.match(serviceWorker, /const APP_VERSION = '20261226-manual-directory-v1'/);
+  assert.equal(packageJson.version, '1.2.32');
+  assert.equal(lockJson.version, '1.2.32');
+  assert.equal(lockJson.packages[''].version, '1.2.32');
+  assert.match(config, /version:\s*'1\.2\.32'/);
+  assert.match(serviceWorker, /const APP_VERSION = '20261226-directory-incident-v1'/);
   assert.match(serviceWorker, /'\/js\/player-recommendations\.js'/);
   assert.match(serviceWorker, /'\/js\/mobile-fullscreen\.js'/);
   assert.match(serviceWorker, /'\/css\/theme\.css'/);
@@ -1249,6 +1251,8 @@ test('release metadata is bumped for this update', async () => {
   assert.match(changelog, /## 1\.2\.30 - 2026-12-26[\s\S]*?Scheduled source-directory requests are paused/);
   assert.match(changelog, /## 1\.2\.31 - 2026-12-26[\s\S]*?manual browser snapshot/);
   assert.match(serviceWorker, /'\/js\/auto-source-feed\.js\?v=20261226manualdirectory1'/);
+  assert.match(changelog, /## 1\.2\.32 - 2026-12-26[\s\S]*?directory incident/);
+  assert.match(serviceWorker, /'\/js\/source-directory-status\.js\?v=20261226incident1'/);
   assert.match(versionTxt, /^\d{12}$/);
   assert.ok(Number(versionTxt) > 202508060117);
 });

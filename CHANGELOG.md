@@ -2,6 +2,14 @@
 
 All notable changes to this maintained LibreTV fork are documented here.
 
+## 1.2.32 - 2026-12-26
+
+### Changed
+
+- Separate official directory acquisition from local, dated JSON candidate validation and reviewed publication; stale, malformed or unusually changed inputs retain the prior catalog. The old automated API schedule remains paused.
+- Show a compact, dismissible directory incident notice and history in the existing homepage. Same-incident reminders remain dismissed on the same browser; meaningful transitions update a separate sanitized metadata branch without a Pages rebuild.
+- Keep the current manual directory, CCTV global-search exclusion, and password protection unchanged. Manual dispatch processes only supplied files or explicit acquisition outcomes.
+
 ## 1.2.31 - 2026-12-26
 
 ### Changed

@@ -1,13 +1,31 @@
 name: Refresh LibreTV Source Directory
 on:
-  # Scheduled requests are paused while the provider denies automated access.
-  # Restore the original daily cron ('25 1 * * *') only after the provider
-  # confirms machine access and a deliberate manual refresh succeeds.
+  # Automated provider access remains paused until a fresh, permitted download
+  # endpoint is independently verified. Do not restore the old API cron.
   workflow_dispatch:
+    inputs:
+      source:
+        description: Actual official acquisition type
+        type: choice
+        options:
+          - browser-live
+          - official-export
+        default: browser-live
+      snapshot_at:
+        description: Actual observed ISO timestamp (browser-live); export uses its own generatedAt
+        type: string
+        required: false
+      catalog_json:
+        description: Public official JSON metadata, supplied by directory:submit
+        type: string
+        required: false
+      failure_code:
+        description: Optional actual acquisition failure code (no file)
+        type: string
+        required: false
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: libretv-auto-source-directory
@@ -15,9 +33,10 @@ concurrency:
 
 jobs:
   snapshot:
+    name: Process supplied directory and record explicit outcome
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    if: github.repository == 't1tzhuce6-tech/LibreTV'
+    if: github.repository == 't1tzhuce6-tech/LibreTV' && github.ref == 'refs/heads/main'
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -27,25 +46,44 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Fetch directory and validate CMS metadata
+      - name: Validate supplied directory (no provider request)
         id: refresh
-        run: node scripts/sync-source-directory.mjs
+        run: node scripts/sync-source-directory.mjs --workflow-event
       - name: Verify retained snapshot on failed refresh
-        if: failure() && steps.refresh.outcome == 'failure'
+        if: steps.refresh.outputs.catalog_result == 'not_updated'
         run: git diff --exit-code -- data/auto-source-directory.json js/auto-source-feed.js
-      - name: Open reviewable source catalog update (never push directly to main)
-        uses: peter-evans/create-pull-request@v7
-        with:
-          branch: auto/source-directory-refresh
-          base: main
-          delete-branch: true
-          add-paths: |
-            js/auto-source-feed.js
-            data/auto-source-directory.json
-          commit-message: "chore: refresh validated LibreTV source directory"
-          title: "chore: refresh validated LibreTV source directory"
-          body: |
-            Daily candidate update from the public source directory.
-            CI, filtering and site review are required before merge.
-            No direct main pushes and no independent Cloudflare Worker.
-          labels: source-directory
+      - name: Record acquisition or validation incident transition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INCIDENT_CODE: ${{ steps.refresh.outputs.incident_code }}
+        run: node scripts/publish-directory-status.mjs input "$INCIDENT_CODE"
+      - name: Save reviewable candidate branch (never push to main)
+        id: review
+        continue-on-error: true # outcome remains failure; record the incident below
+        if: steps.refresh.outputs.catalog_result == 'candidate'
+        run: |
+          candidate="auto/source-directory-refresh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$candidate"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/auto-source-directory.json js/auto-source-feed.js
+          git diff --cached --check
+          git commit -m "chore: prepare validated LibreTV directory candidate"
+          git push origin "HEAD:refs/heads/$candidate"
+          printf 'candidate_branch=%s\n' "$candidate" >> "$GITHUB_OUTPUT"
+          printf '### Candidate branch ready for owner review (not yet published)\n%s\n' "$candidate" >> "$GITHUB_STEP_SUMMARY"
+          echo 'The repository presently does not allow Actions to create PRs. The owner or existing authorized connector must create/review the PR to main.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Record candidate review publication outcome
+        if: always() && steps.refresh.outputs.catalog_result == 'candidate' && (steps.review.outcome == 'success' || steps.review.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+          CANDIDATE_BRANCH: ${{ steps.review.outputs.candidate_branch }}
+        run: |
+          if [ "$REVIEW_OUTCOME" = success ] && [ -n "$CANDIDATE_BRANCH" ]; then
+            node scripts/publish-directory-status.mjs publication RESOLVED
+            echo "### Candidate saved; PR/CI/Pages publication still required" >> "$GITHUB_STEP_SUMMARY"
+          else
+            node scripts/publish-directory-status.mjs publication CANDIDATE_REVIEW_FAILED
+            echo "### Candidate submission FAILED; no catalog deployment was claimed" >> "$GITHUB_STEP_SUMMARY"
+          fi

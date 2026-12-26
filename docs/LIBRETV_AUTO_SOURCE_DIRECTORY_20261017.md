@@ -42,3 +42,21 @@ Cloudflare 独立 Preview 真实页面验收和后续 iPhone 实测。在线播�
 正常浏览器公开访问了前述官方目录 API，捕获时间 2026-12-26T10:54:16.157Z。原目录77条、55 ok/22 down，必要字段规范投影 SHA256 e72162e5314c9ed3554261f3aa068dd5409a4233b98e3440b2decb8b8a8f6420。官方 /download 此时返回500；没有借助登录、验证码、复制凭据或伪造身份恢复机器访问。
 现有目录解析和筛选逻辑排除17条；60条原ID全部保留，0新增、0移除、0晋升；豆瓣资源站上游报告down，自动登记从ready转review，共38 ready /22 review。独立手动登记及用户选源、央视搜索保持不变。成对更新目录及浏览器资源并刷新PWA缓存。
 此快照替代上一节所述旧10/17快照日期；仅表示真实人工目录获取，不保证各资源实际播放成功率，也不等于修复GitHub自动访问。定时触发仍暂停、手动入口保留，恢复条件保持上一节不变。
+
+## 2026-12-26 目录导入与提醒（1.2.32）
+### 操作入口（自动获取仍暂停）
+不使用老API自动请求或未经授权的下载方式。先取得来自正式站方、确实新鲜的公开目录JSON，并确认其真实时间。当前正常浏览器的即时目录可用，旧导出缺乏足够的新鲜/状态证据，不得使用下载时钟当作目录时间。
+
+本机在已升级工程工作树（已有Node、GitHub CLI，不需新工具）：
+~~~powershell
+npm run directory:submit -- --file "C:\path\official-directory.json" --source browser-live --snapshot-at "2026-12-26T18:54:16.157+08:00"
+~~~
+上述时间仅为格式示例；**必须替换为实际获取时刻**，不重新使用已经导入的旧快照。browser-live 仅用于实际即时公开目录；official-export 将读取文件自身的顶层 generatedAt，且必须有 data 数组和每条明确状态，时间不能过期。无证据、旧配置TXT/JSON均不当作即时目录。仅必要公网目录元数据送到本仓库，没有账号或媒体文件。
+
+- 仅本地验证/生成候选：同样参数改用 npm run directory:import；本地失败退出非零，不自动联网、不发布。
+- 实际目录获取失效时可记录（根据真实错误选码，而非试探）：npm run directory:submit -- --failure HTTP_ERROR。支持 ACCESS_BLOCKED、RATE_LIMITED、REDIRECT_REVIEW、HTTP_ERROR、NETWORK_ERROR、NON_JSON、INVALID_DIRECTORY、INPUT_UNVERIFIABLE、STALE_DIRECTORY。它只记录事件，不重新访问失败接口。
+- GitHub workflow: Refresh LibreTV Source Directory → summary，明确 CATALOG_CANDIDATE 或 CATALOG_NOT_UPDATED。候选校验与目录正常业务分开；有效候选保存独立分支 auto/source-directory-refresh-<run>-<attempt>。仓库实查禁止 Actions 默认 token 创建/批准PR（can_approve_pull_request_reviews=false），不改变权限。请用户/Dot 通过已有授权连接器打开分支到main的PR，审查差异、CI、Pages预览、正式域名读回后才算更新；未合并仍是旧目录。候选分支保存失败与获取/输入失败是不同事件。
+- source-directory-status 专用数据分支只含脱敏的 data/source-directory-status.json 状态变化（不是媒体/源地址/日志），不会改目录或main；状态发布失败保留真实非零任务记录。重复同一问题不写新提交、不创建构建、不自动产生每次故障邮件；处理成功并不表示目录获取成功。默认不改GitHub全局通知设置。
+- LibreTV首页仅显示一条当前未关闭提醒；点击关闭，只对当前浏览器存储有效，新独立事件才重新显示。展开“片源更新状态”可查看历史和已保存快照日期。状态读取失败标明无法读取并展示最后取得的记录，不能当作正常；关闭记录不跨设备同步，主动清除本站数据会清除它。真实自动获取入口许可及数据新鲜度尚需核实，确认前不恢复cron。
+
+维护恢复条件：经站方明确支持且实测新鲜的官方自动下载入口才能增加获取适配器，随后仍复用同一校验、状态和人工复审发布链。

@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const api='https://www.ziyuanzu.com/api/v1/sources?limit=100';
 const MAX_BYTES=2*1024*1024;
+const MAX_AGE=48*60*60*1000;
+import {validCode} from './directory-status.mjs';
 class DirectorySyncError extends Error{
  constructor(code,message,retryAt=null){super(message);this.name='DirectorySyncError';this.code=code;this.retryAt=retryAt;}
 }
@@ -17,7 +19,7 @@ function retryAfterAt(value,now){
 }
 const adultName=/(?:成人|色情|情色|无码|伦理片?|福利|番号|有码|国产自拍|自拍|AV资源站|AV资源|AV采集|porn|xxx|18禁|色仓|黄色仓库|老牌X|老牌x|155资源站|色站|麻豆|奶香香|大X子|精品X|黑料|涩|黄色|情色)/i;
 const adultHosts=new Set(['155api.com','apilj.com','shayuapi.com','xxavs.com','api.ddapi.cc','hsckzy.vip','jipinvip.com','yutuzy10.com','siwazyw.tv','ckzy.me','ckzy1.com','www.ckzy1.com','jkunzyapi.com','api.bwzyz.com','www.heiliaozyapi.com','heiliaozyapi.com','api.heiapi.cc','fqzy.me','www.jingpinx.com','jingpinx.com','naixxzy.com','apidanaizi.com','jipinvip1.com']);
-function canonical(value){
+export function canonical(value){
  try{
   const u=new URL(String(value||'').trim());
   if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.hash||u.search)return null;
@@ -68,10 +70,10 @@ async function fetchCatalog(fetchImpl,now){
  if(!Array.isArray(rows)||rows.length<40||rows.length>1000)reject('INVALID_DIRECTORY','Catalog shape changed or too few records.');
  return rows;
 }
-function buildDirectory(rows,prior,now){
+function buildDirectory(rows,prior,now,acquisition){
  const entries=[],used=new Set(),excluded={unsafe:0,invalid:0,duplicates:0};
  for(let i=0;i<rows.length;i++){
-  const row=rows[i],name=String(row?.name||'').trim().slice(0,65),url=canonical(row?.api);
+  const row=rows[i],name=typeof row?.name==='string'?row.name.replace(/[\u0000-\u001f]/g,'').trim().slice(0,65):'',url=canonical(row?.api);
   if(!name||!url){excluded.invalid++;continue}
   const host=new URL(url).hostname;
   if(adultName.test(name)||adultHosts.has(host)){excluded.unsafe++;continue}
@@ -79,11 +81,13 @@ function buildDirectory(rows,prior,now){
   used.add(url);
   const status=safeStatus(row?.status),protocol=new URL(url).protocol;
   const isKnownCms=/(?:\/api\.php\/provide\/vod|\/provide\/vod|\/inc\/api\.php|\/api\.php|\/api\/json\.php)$/i.test(new URL(url).pathname);
-  const isAutoEnabled=status==='online'&&protocol==='https:'&&isKnownCms&&String(row.apiType||'json').toLowerCase()==='json';
+  const apiType=typeof row.apiType==='string'&&/^[a-zA-Z0-9_-]{1,20}$/.test(row.apiType)?row.apiType:'unknown';
+  const number=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;
+  const isAutoEnabled=status==='online'&&protocol==='https:'&&isKnownCms&&apiType.toLowerCase()==='json';
   const mode=isAutoEnabled?'ready':'review';
   const reason=isAutoEnabled?'catalog_online':protocol!=='https:'?'http_mixed_content':status!=='online'?'catalog_pending':'nonstandard_interface';
-  entries.push({id:'auto_'+createHash('sha256').update(url).digest('hex').slice(0,14),name,api:url,apiType:row.apiType||'unknown',
-    mode,reason,status,origin:'ziyuanzu/top',rank:i+1,uptime:row.uptime??null,responseTime:row.responseTime??null,totalResources:row.totalResources??null});
+  entries.push({id:'auto_'+createHash('sha256').update(url).digest('hex').slice(0,14),name,api:url,apiType,
+    mode,reason,status,origin:'ziyuanzu/top',rank:i+1,uptime:number(row.uptime),responseTime:number(row.responseTime),totalResources:number(row.totalResources)});
  }
  const ready=entries.filter(x=>x.mode==='ready').length;
  // A large unexpected drop must be reviewed, not silently replace a known-good directory.
@@ -91,7 +95,13 @@ function buildDirectory(rows,prior,now){
  const minReady=Math.max(12,Math.ceil(prior.readyCount*.5));
  if(entries.length<minSafe||ready<minReady)reject('INVALID_DIRECTORY',
   'Abnormal catalog result: total '+entries.length+' ready '+ready+'; preserve old snapshot and review the upstream.');
- return {schema:1,upstream:api,generatedAt:new Date(now).toISOString(),sourceCount:entries.length,readyCount:ready,reviewCount:entries.length-ready,excluded,entries};
+ const old=new Map(prior.entries.map(e=>[e.id,e])),next=new Map(entries.map(e=>[e.id,e]));
+ const diff={added:entries.filter(e=>!old.has(e.id)).length,removed:prior.entries.filter(e=>!next.has(e.id)).length,
+  promoted:entries.filter(e=>e.mode==='ready'&&old.has(e.id)&&old.get(e.id).mode!=='ready').length,
+  demoted:entries.filter(e=>e.mode!=='ready'&&old.get(e.id)?.mode==='ready').length};
+ if(diff.removed>Math.max(5,Math.ceil(prior.sourceCount*.25)))reject('EXCESSIVE_CHANGE',
+  'Unexpected directory identity change: '+diff.removed+' of '+prior.sourceCount+' old records missing. Review, do not overwrite.');
+ return {payload:{schema:1,upstream:api,generatedAt:new Date(now).toISOString(),sourceCount:entries.length,readyCount:ready,reviewCount:entries.length-ready,excluded,entries,...(acquisition?{acquisition}: {})},diff};
 }
 const feedPrefix='/* Generated source directory, not executable third-party rules. */\nwindow.LibreAutoSourcesData=';
 function serialize(payload){
@@ -133,13 +143,16 @@ async function replaceSnapshot(saved,payload){
   for(const f of created)await fs.rm(f,{force:true}).catch(()=>{});
  }
 }
-export async function refreshDirectory({fetchImpl=globalThis.fetch,outputRoot=root,now=Date.now()}={}){
+// The network adapter is explicit/injectable and has no unattended CLI entry.
+// Until an authorized fresh machine endpoint is verified, normal use imports an official file.
+export async function refreshDirectory({fetchImpl,outputRoot=root,now=Date.now()}={}){
+ if(typeof fetchImpl!=='function')reject('ACCESS_BLOCKED','Automatic directory access is paused; import a verified official file instead.');
  const saved=await readSnapshot(outputRoot);
  try{
   const rows=await fetchCatalog(fetchImpl,now);
-  const payload=buildDirectory(rows,saved.prior,now);
+  const {payload,diff}=buildDirectory(rows,saved.prior,now);
   await replaceSnapshot(saved,payload);
-  return {reported:rows.length,safe:payload.sourceCount,ready:payload.readyCount,review:payload.reviewCount,excluded:payload.excluded,updated:payload.generatedAt};
+  return resultOf(rows,payload,diff);
  }catch(err){
   const error=err instanceof DirectorySyncError?err:new DirectorySyncError('UNEXPECTED_ERROR','Directory refresh failed; inspect before publishing.');
   error.snapshot={generatedAt:saved.prior.generatedAt,sourceCount:saved.prior.sourceCount,readyCount:saved.prior.readyCount,reviewCount:saved.prior.reviewCount};
@@ -167,4 +180,114 @@ export async function runSyncCli({logger=console,summaryFile=process.env.GITHUB_
   return 1;
  }
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=await runSyncCli();
+
+function resultOf(rows,payload,diff){
+ return {reported:rows.length,safe:payload.sourceCount,ready:payload.readyCount,review:payload.reviewCount,excluded:payload.excluded,updated:payload.generatedAt,diff};
+}
+const sourceKinds=new Set(['browser-live','official-export']);
+const exactTime=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v));
+function parseInput(raw){
+ if(typeof raw!=='string'||Buffer.byteLength(raw)>MAX_BYTES)reject('INVALID_DIRECTORY','Directory input is empty or exceeds the size limit.');
+ try{return JSON.parse(raw.replace(/^\uFEFF/,''));}catch{reject('INVALID_DIRECTORY','Directory file is not valid JSON.');}
+}
+function importEvidence(raw,source,snapshotAt,prior,now){
+ if(!sourceKinds.has(source))reject('INPUT_UNVERIFIABLE','Select the known official browser directory or a dated official directory export.');
+ const parsed=parseInput(raw);
+ // A browser-live acquisition date is the actual observation of the live directory.
+ // A static export MUST carry an explicit provider date; download/mtime is not its date.
+ const at=source==='official-export'?parsed?.generatedAt:snapshotAt;
+ if(!exactTime(at)||(source==='official-export'&&snapshotAt&&(!exactTime(snapshotAt)||Date.parse(snapshotAt)!==Date.parse(at))))reject('INPUT_UNVERIFIABLE','Missing or conflicting actual official snapshot date; do not substitute the download time.');
+ const time=Date.parse(at);
+ if(time>now+5*60*1000)reject('INPUT_UNVERIFIABLE','Directory snapshot date is in the future.');
+ if(time<=Date.parse(prior.generatedAt)||now-time>MAX_AGE)reject('STALE_DIRECTORY','Directory is not newer than the saved snapshot or is older than 48 hours.');
+ const rows=Array.isArray(parsed)?parsed:parsed?.data;
+ if(!Array.isArray(rows)||rows.length<40||rows.length>1000)reject('INVALID_DIRECTORY','Directory shape changed or too few records; only structured official JSON with status metadata is supported.');
+ if(rows.some(r=>!r||typeof r.name!=='string'||typeof r.api!=='string'||typeof r.status!=='string'||!r.status.trim()))reject('INPUT_UNVERIFIABLE','Directory is missing per-source status metadata; old undated configurations cannot be treated as a live catalog.');
+ return {rows,time,acquisition:{method:source,observedAt:new Date(time).toISOString(),importedAt:new Date(now).toISOString(),
+  inputSha256:createHash('sha256').update(raw).digest('hex')}};
+}
+export async function importDirectory({raw,source,snapshotAt,inputPath,outputRoot=root,now=Date.now()}={}){
+ const saved=await readSnapshot(outputRoot);
+ try{
+  if(inputPath){
+   let stat;try{stat=await fs.stat(inputPath)}catch{reject('INVALID_DIRECTORY','Directory file cannot be read.')}
+   if(!stat.isFile()||stat.size>MAX_BYTES)reject('INVALID_DIRECTORY','Directory input is not a regular bounded file.');
+   try{raw=await fs.readFile(inputPath,'utf8')}catch{reject('INVALID_DIRECTORY','Directory file cannot be read.')}
+  }
+  const {rows,time,acquisition}=importEvidence(raw,source,snapshotAt,saved.prior,now);
+  const {payload,diff}=buildDirectory(rows,saved.prior,time,acquisition);
+  await replaceSnapshot(saved,payload);
+  return resultOf(rows,payload,diff);
+ }catch(err){
+  const error=err instanceof DirectorySyncError?err:new DirectorySyncError('UNEXPECTED_ERROR','Directory import failed; inspect before publishing.');
+  error.snapshot={generatedAt:saved.prior.generatedAt,sourceCount:saved.prior.sourceCount,readyCount:saved.prior.readyCount,reviewCount:saved.prior.reviewCount};
+  throw error;
+ }
+}
+// Only public, bounded directory metadata is sent to the repository dispatch.
+// Raw input is never echoed; unsupported or unreadable metadata becomes an explicit outcome.
+export function projectSubmission(raw){
+ const parsed=parseInput(raw),rows=Array.isArray(parsed)?parsed:parsed?.data;
+ if(!Array.isArray(rows)||rows.length<40||rows.length>1000)reject('INVALID_DIRECTORY','Unsupported directory JSON.');
+ const pickNumber=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+ const data=rows.map(r=>({name:typeof r?.name==='string'?r.name.replace(/[\u0000-\u001f]/g,'').slice(0,65):'',
+  api:typeof r?.api==='string'?canonical(r.api)||'':'',apiType:typeof r?.apiType==='string'?r.apiType.slice(0,16):'unknown',
+  status:typeof r?.status==='string'&&/^[a-zA-Z_-]{1,24}$/.test(r.status)?r.status:'',
+  uptime:pickNumber(r?.uptime),responseTime:pickNumber(r?.responseTime),totalResources:pickNumber(r?.totalResources)}));
+ return JSON.stringify({...(exactTime(parsed?.generatedAt)?{generatedAt:parsed.generatedAt}:{}),data});
+}
+export function parseImportArgs(argv){
+ const options={};
+ for(let i=0;i<argv.length;i++){
+  const flag=argv[i];
+  if(!['--file','--source','--snapshot-at','--failure'].includes(flag)||i+1>=argv.length||Object.hasOwn(options,flag))throw Error('Invalid import arguments');
+  options[flag]=argv[++i];
+ }
+ return {inputPath:options['--file'],source:options['--source'],snapshotAt:options['--snapshot-at'],failure:options['--failure']};
+}
+export async function runImport({logger=console,summaryFile,outputFile,reportedFailure,...options}={}){
+ const summarize=async text=>{if(summaryFile)await fs.appendFile(summaryFile,text+'\n','utf8')};
+ let outcome;
+ try{
+  if(reportedFailure){
+   if(!validCode('input',reportedFailure)||!['ACCESS_BLOCKED','RATE_LIMITED','REDIRECT_REVIEW','HTTP_ERROR','NETWORK_ERROR','NON_JSON','INVALID_DIRECTORY','INPUT_UNVERIFIABLE','STALE_DIRECTORY'].includes(reportedFailure))reject('INPUT_UNVERIFIABLE','Invalid reported acquisition outcome.');
+   reject(reportedFailure,'Operator reported a directory acquisition failure; no network request or catalog write was made.');
+  }
+  const r=await importDirectory(options);
+  logger.log('CATALOG_CANDIDATE',JSON.stringify(r));
+  outcome={result:'candidate',code:'RESOLVED'};
+  await summarize('### Directory candidate prepared — not yet published\nVerified snapshot: '+r.updated+'; '+r.safe+' records ('+r.ready+' ready, '+r.review+' review). Changes: '+JSON.stringify(r.diff)+'. A reviewed PR and deployment are still required.');
+ }catch(error){
+  const code=validCode('input',error.code)?error.code:'UNEXPECTED_ERROR';
+  logger.error('CATALOG_NOT_UPDATED',code,error instanceof DirectorySyncError?error.message:'Unexpected import processing failure.');
+  outcome={result:'not_updated',code};
+  await summarize('### Catalog NOT updated — '+code+'\nPrevious published directory remains in use. No acquisition success is claimed. This status will be recorded separately; no catalog PR is created.');
+ }
+ if(outputFile)await fs.appendFile(outputFile,'catalog_result='+outcome.result+'\nincident_code='+outcome.code+'\n','utf8');
+ return outcome;
+}
+async function main(){
+ const argv=process.argv.slice(2);
+ if(argv.length===1&&argv[0]==='--workflow-event'){
+  if(process.env.GITHUB_ACTIONS!=='true'||process.env.GITHUB_REPOSITORY!=='t1tzhuce6-tech/LibreTV'||!process.env.GITHUB_EVENT_PATH||!process.env.GITHUB_OUTPUT)throw Error('Workflow mode is only available in the existing GitHub workflow.');
+  const event=JSON.parse(await fs.readFile(process.env.GITHUB_EVENT_PATH,'utf8'));
+  const i=event.inputs||{};
+  const outcome=await runImport({raw:i.catalog_json,source:i.source,snapshotAt:i.snapshot_at,reportedFailure:i.failure_code||undefined,
+   summaryFile:process.env.GITHUB_STEP_SUMMARY,outputFile:process.env.GITHUB_OUTPUT});
+  // Domain failure is explicit and independently recorded; only actual processing or status write
+  // failures fail the workflow itself. This avoids repeated automatic GitHub failure emails.
+  console.log('IMPORT_HANDLED',outcome.result,outcome.code);
+  return;
+ }
+ if(!argv.length||argv.includes('--help')){
+  console.log('Automatic directory access remains paused. Use npm run directory:import -- --file FILE --source browser-live --snapshot-at ISO_TIMESTAMP (local candidate), or npm run directory:submit -- ... (review workflow and incident status). Official exports require their own generatedAt metadata.');
+  return;
+ }
+ const args=parseImportArgs(argv);
+ if(!args.inputPath||args.failure)throw Error('Local import requires a file, source and actual snapshot evidence.');
+ const result=await runImport(args);
+ process.exitCode=result.result==='candidate'?0:1;
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ try{await main();}catch{console.error('Directory command failed; see usage. No automatic upstream request was made.');process.exitCode=1;}
+}

@@ -1,0 +1,10 @@
+/* Compact in-flow notice, never a modal or fixed overlay. */
+.lt-directory-state{width:min(100%,760px);margin:0 auto .75rem;padding:0 .25rem;color:#b9c7db;font-size:.82rem}
+.lt-directory-state[hidden],.lt-directory-state [hidden]{display:none!important}
+.lt-directory-alert{display:flex;gap:.65rem;align-items:flex-start;justify-content:space-between;border:1px solid #ad7d37;border-radius:.65rem;padding:.55rem .7rem;background:#34291b;color:#f6dfae;margin:.3rem 0}
+.lt-directory-alert p{margin:0;overflow-wrap:anywhere;line-height:1.45}
+.lt-directory-close{flex:none;background:transparent;border:0;color:inherit;min-width:30px;min-height:30px;font-size:1.3rem;line-height:1;cursor:pointer}
+.lt-directory-history{font-size:.76rem;margin:.3rem 0;max-width:100%;color:inherit}
+.lt-directory-history summary{cursor:pointer;display:list-item;color:inherit}
+.lt-directory-history ul{margin:.35rem 0;padding-left:1.2rem;max-height:8rem;overflow:auto;overflow-wrap:anywhere}
+.lt-directory-history li{margin:.2rem 0}
