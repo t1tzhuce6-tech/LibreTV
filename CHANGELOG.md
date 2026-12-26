@@ -2,6 +2,13 @@
 
 All notable changes to this maintained LibreTV fork are documented here.
 
+## 1.2.31 - 2026-12-26
+
+### Changed
+
+- Save a manual browser snapshot from the provider's publicly visible directory, captured 2026-12-26 18:54 Beijing time. The same 60 existing directory records remain: 38 ready and 22 review, with one upstream-down record moved to review. The existing automatic filters and manual sources remain unchanged.
+- Bump the generated directory asset and application-shell cache. This is a saved catalog snapshot, not a playback check or a restoration of authorized unattended directory access. The scheduled directory workflow remains paused.
+
 ## 1.2.30 - 2026-12-26
 
 ### Changed

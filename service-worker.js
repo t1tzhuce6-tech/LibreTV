@@ -1,4 +1,4 @@
-const APP_VERSION = '20261226-directory-safe-refresh-v1';
+const APP_VERSION = '20261226-manual-directory-v1';
 const APP_SHELL_CACHE = `libretv-shell-${APP_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
@@ -37,7 +37,7 @@ const APP_SHELL_ASSETS = [
   '/js/modal-accessibility.js',
   '/js/customer_site.js',
   '/js/cctv-source.js?v=20261226cctvsearch1',
-  '/js/auto-source-feed.js',
+  '/js/auto-source-feed.js?v=20261226manualdirectory1',
   '/js/auto-source-registry.js',
   '/js/content-policy.js?v=20261226cctvsearch1',
   '/js/hot-list.js',
