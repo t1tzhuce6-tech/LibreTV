@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/browse-live.css?v=20261226cctvsearch1">
     <link rel="stylesheet" href="css/cctv-source.css?v=20261019unified1">
+    <link rel="stylesheet" href="css/source-directory-status.css?v=20261226incident1">
     <link rel="stylesheet" href="css/dual-discovery.css?v=20261017home2">
     <link rel="stylesheet" href="css/hot-list.css?v=20261014long1">
     <link rel="stylesheet" href="css/iqiyi-ranks.css?v=20261015a">
@@ -209,6 +210,10 @@
                 <p class="lt-tagline"><strong>自由观影</strong>，畅享精彩</p>
             </header>
 
+            <section id="ltDirectoryState" class="lt-directory-state" aria-label="片源目录更新状态" hidden>
+                <div id="ltDirectoryAlerts" aria-live="polite"></div>
+                <details class="lt-directory-history"><summary id="ltDirectoryStatusSummary">片源更新状态</summary><ul id="ltDirectoryStatusHistory"></ul></details>
+            </section>
             <div id="searchArea" class="flex-1 flex flex-col items-center">
                 <div class="lt-search-wrap">
                     <div class="lt-search">
@@ -456,6 +461,7 @@
     <script src="js/catalog-adapter.js"></script>
     <script src="js/douban.js"></script>
     <script src="js/password.js"></script>
+    <script src="js/source-directory-status.js?v=20261226incident1"></script>
     <script src="js/search.js"></script>
     <script src="js/rank-source-prefs.js?v=20261016dual1"></script>
     <script src="js/quick-play.js?v=20261016dual1"></script>

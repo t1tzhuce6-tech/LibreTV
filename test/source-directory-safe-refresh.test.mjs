@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
+import {createHash} from 'node:crypto';
 import { refreshDirectory, runSyncCli } from '../scripts/sync-source-directory.mjs';
 
 const upstream='https://www.ziyuanzu.com/api/v1/sources?limit=100';
@@ -16,8 +17,8 @@ const mockRows=n=>Array.from({length:n},(_,i)=>({
 }));
 const previous={schema:1,upstream,generatedAt:savedDate,sourceCount:60,readyCount:39,reviewCount:21,
  excluded:{unsafe:0,invalid:0,duplicates:0},entries:Array.from({length:60},(_,i)=>({
- id:'auto_'+i.toString(16).padStart(14,'0'),name:'旧模拟源 '+i,
- api:'https://old-'+i+'.example.org/api.php/provide/vod',mode:i<39?'ready':'review'
+ id:'auto_'+createHash('sha256').update(mockRows(60)[i].api).digest('hex').slice(0,14),name:'旧模拟源 '+i,
+ api:mockRows(60)[i].api,mode:i<39?'ready':'review'
  }))};
 async function fixture(t){
  const parent=path.resolve(os.tmpdir()),dir=await fs.mkdtemp(path.join(parent,'libretv-directory-test-'));
@@ -75,6 +76,7 @@ test('non-JSON, malformed JSON, timeout, oversized or incomplete catalog never r
  await assertFailure(t,new Response('<html>login</html>',{headers:{'content-type':'text/html'}}),'NON_JSON');
  await assertFailure(t,new Response('{broken',{headers:{'content-type':'application/json'}}),'INVALID_DIRECTORY');
  await assertFailure(t,()=>{throw Error('mock timeout')},'NETWORK_ERROR');
+ await assertFailure(t,new Response('',{status:500}),'HTTP_ERROR');
  await assertFailure(t,new Response('x'.repeat(2*1024*1024+1),{headers:{'content-type':'application/json'}}),'INVALID_DIRECTORY');
  await assertFailure(t,Response.json({data:mockRows(5)}),'INVALID_DIRECTORY');
  const shrink=mockRows(40).map((row,i)=>i<10?row:{...row,status:'offline'});
@@ -119,7 +121,10 @@ test('schedule stays paused with an explicit manual workflow and a failure guard
  assert.match(yml,/^\s*workflow_dispatch:/m);
  assert.match(yml,/Verify retained snapshot on failed refresh/);
  assert.match(yml,/git diff --exit-code -- data\/auto-source-directory\.json js\/auto-source-feed\.js/);
- assert.doesNotMatch(yml,/continue-on-error:\s*true/);
+ assert.match(yml,/continue-on-error:\s*true # outcome remains failure/);
+ assert.match(yml,/CATALOG_NOT_UPDATED|catalog_result == 'not_updated'/);
+ assert.match(yml,/--workflow-event/);
+ assert.doesNotMatch(yml,/run:\s*node scripts\/sync-source-directory\.mjs\s*$/m);
 });
 
 test('saved directory and feed describe the same reviewed manual snapshot', async()=>{

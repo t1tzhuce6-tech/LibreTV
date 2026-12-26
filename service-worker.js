@@ -1,4 +1,4 @@
-const APP_VERSION = '20261226-manual-directory-v1';
+const APP_VERSION = '20261226-directory-incident-v1';
 const APP_SHELL_CACHE = `libretv-shell-${APP_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
@@ -19,6 +19,7 @@ const APP_SHELL_ASSETS = [
   '/css/theme.css',
   '/css/browse-live.css?v=20261226cctvsearch1',
   '/css/cctv-source.css',
+  '/css/source-directory-status.css?v=20261226incident1',
   '/css/dual-discovery.css',
   '/css/hot-list.css',
   '/css/iqiyi-ranks.css',
@@ -51,6 +52,7 @@ const APP_SHELL_ASSETS = [
   '/js/api.js',
   '/js/douban.js',
   '/js/password.js',
+  '/js/source-directory-status.js?v=20261226incident1',
   '/js/search.js',
   '/js/config-manager.js',
   '/js/source-health.js',
@@ -80,6 +82,8 @@ function isNetworkOnlyRequest(request) {
 
   return (
     pathname.startsWith('/api/') ||
+    pathname === '/source-directory-status' ||
+    pathname === '/data/source-directory-status.json' ||
     pathname.startsWith('/cctv-vod') ||
     pathname.startsWith('/proxy/') ||
     pathname.includes('/api.php/') ||

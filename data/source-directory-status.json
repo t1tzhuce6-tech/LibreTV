@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "updatedAt": "2026-12-26T07:27:43.000Z",
+  "events": [
+    {
+      "id": "automatic-1",
+      "scope": "automatic",
+      "code": "AUTO_ACCESS_PAUSED",
+      "openedAt": "2026-12-26T07:27:43.000Z",
+      "closedAt": null
+    }
+  ]
+}
