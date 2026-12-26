@@ -22,6 +22,14 @@
   function setting(key,value){try{if(value===undefined)return localStorage.getItem(key);localStorage.setItem(key,value);}catch(e){return null;}}
   function validSource(source){return source?.startsWith?.('custom_')?!!getCustomApiInfo(source.slice(7)):typeof API_SITES!=='undefined'&&!!API_SITES[source];}
   function showMsg(message){$('ltBrowseStatus').textContent=message;}
+  function autoDirectoryNotice(feed=window.LibreAutoSourcesData,now=Date.now()){
+    const time=Date.parse(feed?.generatedAt),count=feed?.sourceCount;
+    if(!Number.isFinite(time)||!Number.isInteger(count)||count<0)return '自动目录快照时间不可读；本地和手动来源不受影响。';
+    const day=new Date(time).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
+    const stale=now-time>=7*86400000;
+    return '自动目录快照：'+day+'（北京时间），'+count+' 条登记记录。'
+      +(stale?' 快照已超过7天；仍保留上次名单，不能代表当前可用性。':' 这是目录快照，并非实时播放验收。');
+  }
   function appendButton(target,label,callback,selected){
     const b=node('button','lt-explore-btn'+(selected?' is-active':''),label);b.type='button';b.addEventListener('click',callback);target.appendChild(b);return b;
   }
@@ -382,11 +390,12 @@
   }
   function start(){
     const root=node('section','lt-explore');root.id='ltExplore';
-    root.innerHTML='<div class="lt-explore-top"><div><h2>按片源分类浏览</h2><p>各影视源独立分类与片单。已过滤成人内容。</p></div></div>'
+    root.innerHTML='<div class="lt-explore-top"><div><h2>按片源分类浏览</h2><p>各影视源独立分类与片单。已过滤成人内容。</p><p id="ltAutoDirectoryNotice" role="status"></p></div></div>'
       +'<div id="ltBrowseBody"><div class="lt-explore-controls"><label>影视源 <select id="ltBrowseSource"></select></label><label id="ltBrowseCategoryLabel">细分类 <select id="ltBrowseCategory"></select></label></div><form id="ltCctvSearchForm" class="lt-cctv-search" role="search" aria-label="央视专区搜索" hidden><label for="ltCctvSearchInput">只搜索央视节目</label><input id="ltCctvSearchInput" type="search" placeholder="输入央视节目关键词" maxlength="55" autocomplete="off"><button class="lt-explore-btn" type="submit">搜索央视</button><button id="ltCctvSearchClear" class="lt-explore-btn" type="button">清除 / 返回目录</button></form><div id="ltBrowseCats" class="lt-explore-cats"></div><div id="ltBrowseSubcats" class="lt-explore-subcats"></div><p id="ltBrowseStatus" class="lt-explore-status" role="status" aria-live="polite"></p><div id="ltBrowseCards" class="lt-explore-grid"></div><div id="ltBrowsePaging" class="lt-explore-paging"><button id="ltPrevPage" type="button">上一页</button><button id="ltNextPage" type="button">下一页</button></div></div>'
 ;
     const after=$('searchArea');if(!after)return;
     after.insertAdjacentElement('afterend',root);
+    $('ltAutoDirectoryNotice').textContent=autoDirectoryNotice();
     initSources();syncSearchState();
   }
   document.addEventListener('DOMContentLoaded',start);

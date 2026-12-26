@@ -1,7 +1,8 @@
 name: Refresh LibreTV Source Directory
 on:
-  schedule:
-    - cron: '25 1 * * *'
+  # Scheduled requests are paused while the provider denies automated access.
+  # Restore the original daily cron ('25 1 * * *') only after the provider
+  # confirms machine access and a deliberate manual refresh succeeds.
   workflow_dispatch:
 
 permissions:
@@ -27,7 +28,11 @@ jobs:
         with:
           node-version: 22
       - name: Fetch directory and validate CMS metadata
+        id: refresh
         run: node scripts/sync-source-directory.mjs
+      - name: Verify retained snapshot on failed refresh
+        if: failure() && steps.refresh.outcome == 'failure'
+        run: git diff --exit-code -- data/auto-source-directory.json js/auto-source-feed.js
       - name: Open reviewable source catalog update (never push directly to main)
         uses: peter-evans/create-pull-request@v7
         with:

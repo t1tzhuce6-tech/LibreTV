@@ -1,4 +1,4 @@
-const APP_VERSION = '20261226-cctv-isolated-search-v1';
+const APP_VERSION = '20261226-directory-safe-refresh-v1';
 const APP_SHELL_CACHE = `libretv-shell-${APP_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
@@ -46,7 +46,7 @@ const APP_SHELL_ASSETS = [
   '/js/nexus-lists.js',
   '/js/curated-lists.js',
   '/js/catalog-adapter.js',
-  '/js/browse-live.js?v=20261226cctvsearch1',
+  '/js/browse-live.js?v=20261226directorysafe1',
   '/js/ui.js',
   '/js/api.js',
   '/js/douban.js',

@@ -156,7 +156,7 @@ test('CCTV empty and failed searches differ, and password protection prevents re
 test('versioned assets agree across home, player and service worker',()=>{
   const home=source('index.html'),player=source('player.html'),worker=source('service-worker.js');
   for(const path of ['css/browse-live.css','js/cctv-source.js','js/content-policy.js','js/app.js','js/browse-live.js']){
-    const url=path+'?v=20261226cctvsearch1';
+    const url=path+'?v='+(path==='js/browse-live.js'?'20261226directorysafe1':'20261226cctvsearch1');
     assert.ok(home.includes(url),url);assert.ok(worker.includes('/'+url),url);
   }
   for(const path of ['js/cctv-source.js','js/content-policy.js'])assert.ok(player.includes(path+'?v=20261226cctvsearch1'));

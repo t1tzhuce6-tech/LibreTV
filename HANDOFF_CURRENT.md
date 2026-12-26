@@ -1,5 +1,5 @@
 # LibreTV / Cloudflare Pages — 当前接力入口
-最后核验：2026-12-26（北京时间，央视搜索隔离专项；历史记录以各节日期为准）。本文件是给新 Codex / GPT 窗口的工作交接，不是产品需求替代文件。
+最后核验：2026-12-26（北京时间，资源族目录访问阻塞专项；历史记录以各节日期为准）。本文件是给新 Codex / GPT 窗口的工作交接，不是产品需求替代文件。
 **不要重新建项目。** 现有项目就是 G:\CodexWorkspace\04_PROJECTS\LibreTV_CF_Deployment。
 GitHub：https://github.com/t1tzhuce6-tech/LibreTV
 当前正式线上：https://libretv.solveta.us.ci/ （Cloudflare Pages 项目 libretv，别名 libretv-2gj.pages.dev；下方旧 Pages 地址仅为历史记录。）
@@ -132,3 +132,11 @@ PR #21 保持 Draft，正式生产未更新，未请求合并。
 - 版本 1.2.29，App shell 20261226-cctv-isolated-search-v1、首页/播放器相关静态 URL 20261226cctvsearch1。不修改域名、服务器、Worker、后端或生产认证。
 - 施工前 npm test 133/133；修改后 139/139（6项新回归）。本机真实 Edge/Playwright 1280px 和393px 各完整实测：49个普通全局请求、0个央视全局请求；央视专搜1次/0个其他源请求；真实本地测试密码登录、换词、清除恢复原分类第2页、空/错误、热榜资格均通过。浏览器用隔离 loopback 与模拟响应，未访问影视数据/媒体流或生产密码。专项复验脚本 scripts/smoke-cctv-search.mjs，用现有 Playwright + 浏览器即可运行。
 - 上线验收：独立 PR → GitHub CI → 指定 Git 分支的 Pages Preview → 合并 main → 生产部署 commit/status 与正式域名静态资源/公开分类接口读回。提交时此处只记已实测本地事实；实际 Preview/生产部署 ID 和验收结果在本轮 PR 回执中补记。真机 iPhone 与实际影视上游检索/播放未纳入本轮验证，不宣称通过。
+
+## 16. 资源族目录访问阻塞及安全暂停（2026-12-26）
+- 本轮从已上线 1.2.29 的 main 6fe515751c14fd0a25e8a14f9304b890ff6fa71e 独立分支 fix/source-directory-safe-refresh-20261226 继续；保留第15节 CCTV 隔离搜索、原本地工作树与 _RESEARCH/。旧生产 Pages 回退点 5e2d2126-0424-4f57-a6a9-d8ef16dc2773。
+- 12/20 已恢复的 Refresh LibreTV Source Directory workflow 仍连续失败；2026-12-26 15:27:43 北京最新 run 51915486107 实证 SYNC_FAILED Catalog HTTP 403。相同正常 Windows GET 对资源站主页与既有官方目录 API 返回 Cloudflare challenge HTML（Just a moment），而非 JSON；未查得提供方正式的新机器访问接口或办理授权说明。不得通过伪造来源、验证码、代理换出口、第三方镜像或复制浏览器身份绕开拒绝。
+- 本轮**只暂停该目录任务的每日 schedule**，保留 GitHub Actions 手动 workflow_dispatch、其他 Actions、Pages 自动生产发布。等待目录提供方明确允许的机器访问渠道；有正式授权后，先遵守 Retry-After 并人工触发一次目录刷新，验证真实 JSON、候选过滤及 PR 差异，再恢复原 cron 25 1 * * *。本轮不再次请求被拒绝的 upstream，未恢复实时刷新。
+- 新脚本将403/挑战/授权阻止、429 Retry-After、redirect、非JSON、网络超时和异常缩减分类并以非零状态退出、Actions summary 明确旧快照，不创建发布PR；无自动重试；旧快照成对校验并安全写入。正常合法目录仍走原过滤逻辑和人工复审 PR，不改变当前手工源、选源、CCTV及其他业务。页面片源库显示实际快照日期和过期提醒，版本 1.2.30 / PWA 20261226-directory-safe-refresh-v1。
+- 旧生产自动目录仍为 2026-10-17 10:36:56 北京，60条（39 ready/21 review），两文件哈希完全不变。基线139/139；修改后148/148（9个新增用例），实际旧目录注入403返回 SYNC_BLOCKED ACCESS_BLOCKED、非零状态、两文件字节完全一致。真实 Edge 1280px/393px 用本地模拟数据通过，旧快照提示与央视独立搜索、49普通源/0央视全局请求、清除恢复、热榜资格全通过；没有实际影视搜索、媒体播放。
+- 本轮发布目标为安全暂停/诊断和旧快照可用性，不是恢复上游目录。经过独立 PR、CI、Cloudflare Preview 后合并 main 并读回正式域名和工作流；实际发布 ID、验收回执见本轮 PR。待提供方授权后另行恢复同步；iPhone 实机刷新未验收。
